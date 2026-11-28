@@ -262,13 +262,18 @@ function QuestionTimer({
     if (paused || frozen) return;
     const total = limit * 1000;
     const deadline = performance.now() + remainingRef.current;
-    let raf = 0;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     let lastSecond = Math.ceil(remainingRef.current / 1000);
+    let lastColor = "";
     const paint = (remaining: number) => {
       const ratio = Math.max(0, Math.min(1, remaining / total));
       if (barRef.current) {
         barRef.current.style.transform = `scaleX(${ratio})`;
-        barRef.current.style.backgroundColor = ratio <= 0.28 ? "#FF6B7D" : ratio <= 0.55 ? "#F2B445" : "#8B71EE";
+        const color = ratio <= 0.28 ? "#FF6B7D" : ratio <= 0.55 ? "#F2B445" : "#8B71EE";
+        if (color !== lastColor) {
+          lastColor = color;
+          barRef.current.style.backgroundColor = color;
+        }
       }
       const seconds = Math.max(0, Math.ceil(remaining / 1000));
       if (textRef.current && seconds !== lastSecond) {
@@ -277,7 +282,7 @@ function QuestionTimer({
         textRef.current.style.color = ratio <= 0.28 ? "#FF6B7D" : "";
       }
     };
-    const frame = () => {
+    const tick = () => {
       const remaining = Math.max(0, deadline - performance.now());
       remainingRef.current = remaining;
       tickRef.current(remaining);
@@ -286,10 +291,12 @@ function QuestionTimer({
         expireRef.current();
         return;
       }
-      raf = requestAnimationFrame(frame);
+      timeout = setTimeout(tick, 50);
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    timeout = setTimeout(tick, 50);
+    return () => {
+      if (timeout !== undefined) clearTimeout(timeout);
+    };
   }, [timeKey, limit, paused, frozen]);
 
   return (
