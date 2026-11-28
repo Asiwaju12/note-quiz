@@ -44,7 +44,7 @@ const ParticleField = forwardRef<ParticleHandle>(function ParticleField(_props, 
     const canvas = canvasRef.current;
     if (!canvas) return;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       sizeRef.current = { width: window.innerWidth, height: window.innerHeight };
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
@@ -123,7 +123,7 @@ const ParticleField = forwardRef<ParticleHandle>(function ParticleField(_props, 
       const { count = 26, colors = PALETTE, power = 460, spread = 0.95 } = options;
       const particles = particlesRef.current;
       for (let i = 0; i < count; i += 1) {
-        if (particles.length > 320) break;
+        if (particles.length >= 90) break;
         const angle = randomBetween(-Math.PI / 2 - spread, -Math.PI / 2 + spread);
         const speed = randomBetween(power * 0.35, power);
         particles.push({
@@ -148,8 +148,8 @@ const ParticleField = forwardRef<ParticleHandle>(function ParticleField(_props, 
       if (reducedMotion()) return;
       const { width } = sizeRef.current;
       const particles = particlesRef.current;
-      for (let i = 0; i < 90; i += 1) {
-        if (particles.length > 340) break;
+      for (let i = 0; i < 34; i += 1) {
+        if (particles.length >= 90) break;
         particles.push({
           x: randomBetween(0, width),
           y: randomBetween(-120, -10),
@@ -161,8 +161,8 @@ const ParticleField = forwardRef<ParticleHandle>(function ParticleField(_props, 
           spin: randomBetween(-8, 8),
           gravity: randomBetween(320, 620),
           drag: 0.2,
-          life: randomBetween(1.8, 3.4),
-          maxLife: 3.4,
+          life: randomBetween(1.1, 1.8),
+          maxLife: 1.8,
           shape: Math.random() > 0.3 ? "rect" : "circle",
         });
       }
