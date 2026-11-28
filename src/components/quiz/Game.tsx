@@ -436,7 +436,7 @@ export function Game({
   const finalQuestion = state.answered >= state.maxQuestions;
   const timedOutRef = useRef(false);
 
-  const burstFromAnswer = (index: number, colors?: string[], count = 30) => {
+  const burstFromAnswer = (index: number, colors?: string[], count = 9) => {
     const element = document.getElementById(`answer-${index}`);
     if (!element) {
       particles.current?.burst(window.innerWidth / 2, window.innerHeight / 2, { count, colors });
@@ -456,7 +456,7 @@ export function Game({
       vibrate(14);
     } else {
       sfx.wrong();
-      burstFromAnswer(choice, ["#FF6B7D", "#3A1F5C", "#F5F0FF"], 20);
+      burstFromAnswer(choice, ["#FF6B7D", "#3A1F5C", "#F5F0FF"], 6);
       vibrate([25, 35, 25]);
     }
   };
