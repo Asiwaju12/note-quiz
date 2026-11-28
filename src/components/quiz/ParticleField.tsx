@@ -27,7 +27,10 @@ export type ParticleHandle = {
 
 const PALETTE = ["#8B71EE", "#C7B8F9", "#5B3DD6", "#F5F0FF", "#3FD39A", "#F2B445"];
 
-const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () =>
+  typeof window !== "undefined" &&
+  (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+    window.matchMedia?.("(pointer: coarse)").matches);
 
 function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);
