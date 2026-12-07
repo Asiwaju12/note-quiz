@@ -5,6 +5,7 @@ import { dayKey, newId, nowIso, useCollection } from "@/data/db";
 import type { ScheduleEvent } from "@/data/models";
 import { collection } from "@/data/db";
 import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Overlay";
 import { Card, EmptyState, Field, Input, PageHeader, Select } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 
@@ -48,6 +49,9 @@ export default function SmartSchedule() {
   const [weekly, setWeekly] = useState(true);
   const [days, setDays] = useState<number[]>([1,2,3,4,5]);
   const [now, setNow] = useState(Date.now());
+  const [reflectionExam, setReflectionExam] = useState<ScheduleEvent | null>(null);
+  const [examOutcome, setExamOutcome] = useState<"good" | "okay" | "difficult" | "">("");
+  const [examReflection, setExamReflection] = useState("");
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(timer); }, []);
   const ordered = useMemo(() => events.filter(e => e.enabled).map(e => ({ event: e, next: nextOccurrence(e) })).filter(x => x.next).sort((a,b) => a.next!.getTime()-b.next!.getTime()), [events, now]);
   const upcoming = ordered[0];
@@ -70,9 +74,36 @@ export default function SmartSchedule() {
     if (!occurrence) return;
     const key = dayKey(occurrence);
     collection<ScheduleEvent>("scheduleEvents").patch(event.id, { completedDates: [...new Set([...(event.completedDates ?? []), key])], updatedAt: nowIso() });
-    toast("Session completed", { description: `${event.subject} has been marked as complete.` });
+    toast(event.kind === "exam" ? "Exam completed" : "Session completed", { description: `${event.subject} has been marked as complete.` });
+    if (event.kind === "exam") {
+      setExamOutcome("");
+      setExamReflection("");
+      setReflectionExam(event);
+    }
   };
-  return <div className="space-y-5">
+  const closeReflection = () => setReflectionExam(null);
+  const continueReflection = () => {
+    if (!reflectionExam || !examOutcome) return;
+    const outcomeText = examOutcome === "good" ? "It went well" : examOutcome === "okay" ? "It was okay" : "It was difficult";
+    const prompt = examOutcome === "good"
+      ? `I just finished my ${reflectionExam.subject} exam (${reflectionExam.title}). ${outcomeText}. Please congratulate me warmly and recognise my effort. Then ask whether there was anything I was unsure about, and offer to help me strengthen it without taking away from this achievement. My notes: ${examReflection.trim() || "I haven't added details yet."}`
+      : `I just finished my ${reflectionExam.subject} exam (${reflectionExam.title}). ${outcomeText}. Be kind and encouraging, not judgmental. Help me reflect on what I didn't understand, which topics or question types I struggled with, and what I may have answered incorrectly. Ask one question at a time, then help me practise those weak areas and make a plan for the next exam. My notes: ${examReflection.trim() || "I haven't added details yet."}`;
+    closeReflection();
+    navigate("/ai?prompt=" + encodeURIComponent(prompt));
+  };
+  return <>
+  <Modal open={Boolean(reflectionExam)} onClose={closeReflection} title="How did your exam go?" description={reflectionExam ? `Well done for completing ${reflectionExam.subject}. Let's reflect and decide what to do next.` : undefined} footer={<><Button variant="secondary" onClick={closeReflection}>Not now</Button><Button disabled={!examOutcome} onClick={continueReflection}>Continue with Recall AI</Button></>}>
+    <div className="space-y-4">
+      <div className="grid gap-2 sm:grid-cols-3">
+        {([{value:"good",label:"It went well",hint:"I feel good about it"},{value:"okay",label:"It was okay",hint:"Some parts were tricky"},{value:"difficult",label:"It was difficult",hint:"I struggled quite a bit"}] as const).map(option => <button key={option.value} type="button" aria-pressed={examOutcome===option.value} onClick={()=>setExamOutcome(option.value)} className={`rounded-xl border p-3 text-left transition-colors ${examOutcome===option.value ? "border-accent bg-accent-softer" : "border-border hover:border-accent/50"}`}><span className="block text-sm font-semibold">{option.label}</span><span className="mt-1 block text-xs text-muted">{option.hint}</span></button>)}
+      </div>
+      <label className="block text-sm font-medium" htmlFor="exam-reflection">What felt easy or difficult? (optional)</label>
+      <textarea id="exam-reflection" value={examReflection} onChange={e=>setExamReflection(e.target.value)} rows={3} placeholder="For example: I understood the first section, but struggled with calculations…" className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent"/>
+      {examOutcome === "good" && <p className="rounded-xl bg-accent-softer p-3 text-sm text-accent-text">You did it! Take a moment to be proud of yourself. Recall can celebrate with you and help polish anything that still feels uncertain.</p>}
+      {(examOutcome === "okay" || examOutcome === "difficult") && <p className="rounded-xl bg-surface-2 p-3 text-sm text-muted">No judgement. We'll identify the difficult parts together, practise them, and make the next exam feel easier.</p>}
+    </div>
+  </Modal>
+  <div className="space-y-5">
     <PageHeader title="Smart timetable" description="Bring your lectures, exams and personal study sessions together." />
     {upcoming ? <Card className="overflow-hidden border-accent/30 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -114,4 +145,5 @@ export default function SmartSchedule() {
     </div>
     <p className="flex items-start gap-2 text-xs text-subtle"><Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0"/>Countdowns update while Recall is open. Browser reminders require notification permission; reminders when the app is fully closed need a server-side scheduler and are a separate next step.</p>
   </div>;
+  </>;
 }
