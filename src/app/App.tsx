@@ -92,8 +92,9 @@ function Routed() {
         <Route path="/decks/:deckId" element={<Shell><DeckDetail /></Shell>} />
         <Route path="/review" element={<Shell><Review /></Shell>} />
         <Route path="/exam" element={<Shell><Exam /></Shell>} />
-        <Route path="/planner" element={<Shell><Planner /></Shell>} />
+        <Route path="/planner" element={<Shell><SmartSchedule /></Shell>} />
         <Route path="/schedule" element={<Shell><SmartSchedule /></Shell>} />
+        <Route path="/goals" element={<Shell><Planner /></Shell>} />
         <Route path="/progress" element={<Shell><Progress /></Shell>} />
         <Route path="/leaderboard" element={<Shell><Leaderboard /></Shell>} />
         <Route path="/multiplayer" element={<Shell><Multiplayer /></Shell>} />
