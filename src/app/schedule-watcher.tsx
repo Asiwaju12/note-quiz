@@ -13,6 +13,7 @@ function occurrence(event: ScheduleEvent, now: Date): Date | null {
     if ((event.completedDates ?? []).includes(key)) continue;
     const [h,m] = event.startTime.split(":").map(Number);
     date.setHours(h,m,0,0);
+    if (date.getTime() < now.getTime() - 60_000) continue;
     return date;
   }
   return null;
