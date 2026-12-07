@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import { AccountProvider, useAccount } from "./account";
+import { StudyScheduleWatcher } from "./schedule-watcher";
 import { AchievementWatcher, ChallengeWatcher, StudyTimeTracker } from "./watchers";
 import { AppShell } from "@/components/layout/AppShell";
 import { AuthDialog } from "@/components/layout/AuthDialog";
@@ -25,6 +26,7 @@ const DeckDetail = lazy(() => import("@/pages/DeckDetail"));
 const Review = lazy(() => import("@/pages/Review"));
 const Exam = lazy(() => import("@/pages/Exam"));
 const Planner = lazy(() => import("@/pages/Planner"));
+const SmartSchedule = lazy(() => import("@/pages/SmartSchedule"));
 const Progress = lazy(() => import("@/pages/Progress"));
 const Leaderboard = lazy(() => import("@/pages/Leaderboard"));
 const Profile = lazy(() => import("@/pages/Profile"));
@@ -91,6 +93,7 @@ function Routed() {
         <Route path="/review" element={<Shell><Review /></Shell>} />
         <Route path="/exam" element={<Shell><Exam /></Shell>} />
         <Route path="/planner" element={<Shell><Planner /></Shell>} />
+        <Route path="/schedule" element={<Shell><SmartSchedule /></Shell>} />
         <Route path="/progress" element={<Shell><Progress /></Shell>} />
         <Route path="/leaderboard" element={<Shell><Leaderboard /></Shell>} />
         <Route path="/multiplayer" element={<Shell><Multiplayer /></Shell>} />
@@ -134,6 +137,7 @@ export default function App({ persistent }: { persistent: boolean }) {
         <AccountProvider>
           <Routed />
           <StudyTimeTracker />
+          <StudyScheduleWatcher />
           <AchievementWatcher />
           <ChallengeWatcher />
           <Toaster />
