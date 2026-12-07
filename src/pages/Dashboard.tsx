@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
+import React from "react";
 import { motion } from "motion/react";
-import { ArrowRight, BookOpen, CheckCircle2, Circle, FileUp, Flame, Layers, Sparkles, Target } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Circle, FileUp, Flame, Layers, Sparkles, Target } from "lucide-react";
 import { useAccount } from "@/app/account";
 import { dayKey, useCollection } from "@/data/db";
 import type { ActivityEvent, Artifact, Attempt, ChallengeClaim, DailyStat, Flashcard, PlanTask, SavedDeck, StudyDocument } from "@/data/models";
@@ -253,6 +254,56 @@ function RecentActivity() {
   );
 }
 
+
+function DashboardScheduleReminder() {
+  const events = useCollection<ScheduleEvent>("scheduleEvents");
+  const [, refresh] = React.useReducer((value: number) => value + 1, 0);
+  React.useEffect(() => {
+    const timer = window.setInterval(refresh, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  if (!events.length) return null;
+  const now = new Date();
+  const upcoming = events.filter((event) => event.enabled).flatMap((event) => {
+    for (let offset = 0; offset <= 14; offset += 1) {
+      const date = new Date(now);
+      date.setDate(date.getDate() + offset);
+      const key = dayKey(date);
+      if (event.date && event.date !== key) continue;
+      if (!event.date && !(event.daysOfWeek ?? []).includes(date.getDay())) continue;
+      if ((event.completedDates ?? []).includes(key)) continue;
+      const [hours, minutes] = event.startTime.split(":").map(Number);
+      date.setHours(hours, minutes, 0, 0);
+      if (date.getTime() >= now.getTime() - 60_000) return [{ event, date }];
+    }
+    return [];
+  }).sort((a, b) => a.date.getTime() - b.date.getTime())[0];
+  const countdown = upcoming ? Math.max(0, upcoming.date.getTime() - now.getTime()) : 0;
+  const h = Math.floor(countdown / 3_600_000);
+  const m = Math.floor((countdown % 3_600_000) / 60_000);
+  const secs = Math.floor((countdown % 60_000) / 1000);
+  return (
+    <motion.div variants={rise}>
+      <Card className="flex flex-col gap-3 border-accent/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text"><CalendarDays className="h-5 w-5"/></span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wide text-accent-text">Your timetable reminder</p>
+            {upcoming ? <>
+              <p className="mt-0.5 truncate font-semibold">{upcoming.event.subject} · {upcoming.event.title}</p>
+              <p className="mt-0.5 text-xs text-muted">{upcoming.event.kind === "study" ? "Study session" : "Class / lecture"} · {upcoming.date.toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}{upcoming.event.topic ? " · " + upcoming.event.topic : ""}</p>
+              <p className="mt-1 text-sm text-text">Starts in <span className="font-semibold tabular-nums">{Math.floor(countdown / 86_400_000) ? Math.floor(countdown / 86_400_000) + "d " : ""}{String(h).padStart(2,"0")}:{String(m).padStart(2,"0")}:{String(secs).padStart(2,"0")}</span></p>
+            </> : <p className="mt-0.5 text-sm text-muted">Your timetable is saved. Add an upcoming session to see your next reminder here.</p>}
+          </div>
+        </div>
+        <ButtonLink to={upcoming?.event.kind === "study" ? "/ai?prompt=" + encodeURIComponent("Help me study " + upcoming.event.subject + (upcoming.event.topic ? ": " + upcoming.event.topic : "") + ". Explain it step by step, then test my understanding.") : "/planner"} variant="secondary" className="shrink-0">
+          {upcoming?.event.kind === "study" ? "Start studying" : "View timetable"} <ArrowRight className="h-4 w-4"/>
+        </ButtonLink>
+      </Card>
+    </motion.div>
+  );
+}
+
 export default function Dashboard() {
   const { displayName } = useAccount();
   const stats = useCollection<DailyStat>("dailyStats");
@@ -277,6 +328,7 @@ export default function Dashboard() {
         )}
       </motion.header>
       <ContinueCard />
+      <DashboardScheduleReminder />
       <div className="grid gap-5 md:grid-cols-2">
         <DailyGoalCard />
         <NextActivityCard />
