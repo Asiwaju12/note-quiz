@@ -40,6 +40,7 @@ export default function SmartSchedule() {
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
+  const [location, setLocation] = useState("");
   const [date, setDate] = useState(dayKey());
   const [time, setTime] = useState("16:00");
   const [duration, setDuration] = useState("45");
@@ -54,13 +55,13 @@ export default function SmartSchedule() {
     e.preventDefault();
     if (!title.trim() || !subject.trim() || (weekly && !days.length)) return;
     const event: ScheduleEvent = {
-      id: newId("schedule"), title: title.trim(), subject: subject.trim(), topic: topic.trim(),
+      id: newId("schedule"), title: title.trim(), subject: subject.trim(), topic: topic.trim(), location: kind === "exam" ? location.trim() : undefined,
       kind, date: weekly ? undefined : date, daysOfWeek: weekly ? days : undefined,
       startTime: time, durationMinutes: Number(duration), reminderMinutes: Number(reminder),
       enabled: true, completedDates: [], createdAt: nowIso(), updatedAt: nowIso(),
     };
     collection<ScheduleEvent>("scheduleEvents").put(event);
-    setTitle(""); setTopic("");
+    setTitle(""); setTopic(""); setLocation("");
     toast(kind === "study" ? "Study session added" : kind === "exam" ? "Exam added" : "Class added", { description: "Your timetable has been updated." });
   };
   const toggleDay = (day: number) => setDays(current => current.includes(day) ? current.filter(d => d !== day) : [...current, day].sort());
@@ -91,6 +92,7 @@ export default function SmartSchedule() {
           </div>
           <Field label={kind === "study" ? "Session name" : kind === "exam" ? "Exam name" : "Class name"}>{(id) => (<Input id={id} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === "study" ? "Evening revision" : kind === "exam" ? "JUPEB Biology exam" : "Lecture"} required />)}</Field>
           <Field label="Subject">{(id) => (<Input id={id} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Biology" required />)}</Field>
+          {kind === "exam" && <Field label="Exam location / venue">{(id) => (<Input id={id} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Main Hall, Block B, Room 12" />)}</Field>}
           {kind !== "class" && <Field label="Topic (optional)">{(id) => (<Input id={id} value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Cell division" />)}</Field>}
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={weekly} onChange={e=>setWeekly(e.target.checked)} className="accent-current"/> Repeat every week</label>
           {weekly ? <div><p className="mb-2 text-xs font-medium text-muted">Repeat on</p><div className="flex flex-wrap gap-1.5">{DAYS.map((day,i)=><button key={day} type="button" aria-pressed={days.includes(i)} onClick={()=>toggleDay(i)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${days.includes(i) ? "bg-accent text-accent-fg" : "bg-surface-2 text-muted"}`}>{day}</button>)}</div></div> : <Field label="Date">{(id) => (<Input id={id} type="date" min={dayKey()} value={date} onChange={(e) => setDate(e.target.value)} required />)}</Field>}
@@ -103,13 +105,13 @@ export default function SmartSchedule() {
         </form>
       </Card>
       <Card className="p-5">
-        <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">Upcoming schedule</h2><Button size="sm" variant="secondary" onClick={async()=>{if (!("Notification" in window)) { toast("Notifications unavailable",{tone:"error"}); return; } const result=await Notification.requestPermission(); toast(result==="granted"?"Reminders enabled":"Notifications not enabled",{tone:result==="granted"?"success":"warning",description:result==="granted"?"Recall Quiz can show study reminders while the app is open.":"Allow notifications in your browser settings."});}}><Bell className="mr-1 h-4 w-4"/>Enable reminders</Button></div>
+        <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">Upcoming schedule</h2><Button size="sm" variant="secondary" onClick={async()=>{if (!("Notification" in window)) { toast("Notifications unavailable",{tone:"error"}); return; } const result=await Notification.requestPermission(); toast(result==="granted"?"Reminders enabled":"Notifications not enabled",{tone:result==="granted"?"success":"warning",description:result==="granted"?"Recall can show study reminders while the app is open.":"Allow notifications in your browser settings."});}}><Bell className="mr-1 h-4 w-4"/>Enable reminders</Button></div>
         {!ordered.length ? <EmptyState icon={<CalendarDays className="h-6 w-6"/>} title="Your timetable is empty" description="Add your weekly classes and personal study sessions here."/> : <ul className="space-y-2">{ordered.slice(0,12).map(({event,next})=><li key={event.id} className="rounded-xl border border-border p-3">
-          <div className="flex items-start gap-2"><span className="mt-0.5 text-accent-text">{event.kind==="study"?<BookOpen className="h-4 w-4"/>:event.kind==="exam"?<ClipboardCheck className="h-4 w-4"/>:<GraduationCap className="h-4 w-4"/>}</span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{event.subject} · {event.title}</p><p className="mt-0.5 text-xs text-muted">{event.kind==="study"?"Study session":event.kind==="exam"?"Exam":"Class"} · {next!.toLocaleString([], {weekday:"short",month:"short",day:"numeric"})} at {event.startTime} · {event.durationMinutes} min</p>{event.topic&&<p className="mt-1 text-xs text-subtle">Topic: {event.topic}</p>}</div><button type="button" onClick={()=>collection<ScheduleEvent>("scheduleEvents").remove(event.id)} aria-label="Delete timetable event" className="rounded-lg p-1.5 text-subtle hover:text-danger"><Trash2 className="h-4 w-4"/></button></div>
+          <div className="flex items-start gap-2"><span className="mt-0.5 text-accent-text">{event.kind==="study"?<BookOpen className="h-4 w-4"/>:event.kind==="exam"?<ClipboardCheck className="h-4 w-4"/>:<GraduationCap className="h-4 w-4"/>}</span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{event.subject} · {event.title}</p><p className="mt-0.5 text-xs text-muted">{event.kind==="study"?"Study session":event.kind==="exam"?"Exam":"Class"} · {next!.toLocaleString([], {weekday:"short",month:"short",day:"numeric"})} at {event.startTime} · {event.durationMinutes} min</p>{event.topic&&<p className="mt-1 text-xs text-subtle">Topic: {event.topic}</p>}{event.kind === "exam" && event.location && <p className="mt-1 text-xs text-muted">Venue: {event.location}</p>}</div><button type="button" onClick={()=>collection<ScheduleEvent>("scheduleEvents").remove(event.id)} aria-label="Delete timetable event" className="rounded-lg p-1.5 text-subtle hover:text-danger"><Trash2 className="h-4 w-4"/></button></div>
           <div className="mt-3 flex flex-wrap gap-2">{event.kind!=="class"&&<Button size="sm" onClick={()=>navigate("/ai?prompt="+encodeURIComponent(`Help me prepare for my ${event.subject} ${event.kind==="exam"?"exam":"study session"}${event.topic?": "+event.topic:""}. Create a focused revision plan, explain the key ideas, and test me with practice questions.`))}><Sparkles className="mr-1 h-3.5 w-3.5"/>{event.kind==="exam"?"Prepare with Recall AI":"Start with Recall AI"}</Button>}<Button size="sm" variant="secondary" onClick={()=>complete(event)}><CheckCircle2 className="mr-1 h-3.5 w-3.5"/>Mark done</Button></div>
         </li>)}</ul>}
       </Card>
     </div>
-    <p className="flex items-start gap-2 text-xs text-subtle"><Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0"/>Countdowns update while Recall Quiz is open. Browser reminders require notification permission; reminders when the app is fully closed need a server-side scheduler and are a separate next step.</p>
+    <p className="flex items-start gap-2 text-xs text-subtle"><Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0"/>Countdowns update while Recall is open. Browser reminders require notification permission; reminders when the app is fully closed need a server-side scheduler and are a separate next step.</p>
   </div>;
 }
