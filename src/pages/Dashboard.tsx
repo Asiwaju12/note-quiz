@@ -255,6 +255,24 @@ function RecentActivity() {
 }
 
 
+
+function ExamTimetablePrompt() {
+  return (
+    <motion.div variants={rise}>
+      <Card className="flex flex-col gap-3 border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text"><CalendarDays className="h-5 w-5"/></span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">Got an exam coming up?</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">Add your timetable and exam dates. Recall Quiz will help you plan what to study next.</p>
+          </div>
+        </div>
+        <ButtonLink to="/planner" variant="secondary" className="shrink-0">Add my timetable <ArrowRight className="h-4 w-4"/></ButtonLink>
+      </Card>
+    </motion.div>
+  );
+}
+
 function DashboardScheduleReminder() {
   const events = useCollection<ScheduleEvent>("scheduleEvents");
   const [, refresh] = React.useReducer((value: number) => value + 1, 0);
@@ -327,6 +345,7 @@ export default function Dashboard() {
           </div>
         )}
       </motion.header>
+      <ExamTimetablePrompt />
       <ContinueCard />
       <DashboardScheduleReminder />
       <div className="grid gap-5 md:grid-cols-2">
