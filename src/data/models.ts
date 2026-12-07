@@ -282,3 +282,22 @@ export type Bookmark = { id: string; docId: string; page: number; label: string;
 export type DocNote = { id: string; docId: string; page: number | null; text: string; createdAt: ISODate; updatedAt: ISODate };
 
 export type ChallengeClaim = { id: string; date: string; challengeId: string; points: number; at: ISODate };
+
+
+export type ScheduleEvent = {
+  id: string;
+  title: string;
+  subject: string;
+  topic: string;
+  kind: "class" | "study";
+  /** One-off local date; recurring events use daysOfWeek instead. */
+  date?: string;
+  daysOfWeek?: number[];
+  startTime: string;
+  durationMinutes: number;
+  reminderMinutes: number;
+  enabled: boolean;
+  completedDates: string[];
+  createdAt: ISODate;
+  updatedAt: ISODate;
+};
