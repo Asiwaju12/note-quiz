@@ -289,7 +289,7 @@ export type ScheduleEvent = {
   title: string;
   subject: string;
   topic: string;
-  kind: "class" | "study";
+  kind: "class" | "study" | "exam";
   /** One-off local date; recurring events use daysOfWeek instead. */
   date?: string;
   daysOfWeek?: number[];
