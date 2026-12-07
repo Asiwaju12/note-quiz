@@ -23,7 +23,7 @@ export function Logo({ className, compact }: { className?: string; compact?: boo
       <LogoMark />
       {!compact && (
         <span className="text-[17px] font-semibold tracking-[-0.03em] text-text">
-          Recall<span className="text-subtle"> Quiz</span>
+          Recall
         </span>
       )}
     </span>
