@@ -86,6 +86,7 @@ export default function RecallAi() {
           )}
           <ChatView
             key={active?.docId ?? "general"}
+            initialPrompt={params.get("prompt") ?? undefined}
             docId={active?.docId}
             chatId={chatId}
             onChatChange={(id) => setParams(id ? { chat: id } : {}, { replace: true })}
