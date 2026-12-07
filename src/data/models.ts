@@ -289,6 +289,8 @@ export type ScheduleEvent = {
   title: string;
   subject: string;
   topic: string;
+  /** Physical or online venue for an exam. */
+  location?: string;
   kind: "class" | "study" | "exam";
   /** One-off local date; recurring events use daysOfWeek instead. */
   date?: string;
