@@ -12,7 +12,7 @@
 import { useSyncExternalStore } from "react";
 
 const DB_NAME = "recall-quiz";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export const COLLECTIONS = [
   "folders",
