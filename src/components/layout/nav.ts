@@ -17,6 +17,7 @@ export const SECONDARY_NAV: NavItem[] = [
   { to: "/review", label: "Flashcard review", icon: Layers },
   { to: "/exam", label: "Exam Mode", icon: GraduationCap },
   { to: "/planner", label: "Study planner", icon: CalendarDays },
+  { to: "/schedule", label: "Smart timetable", icon: CalendarDays },
   { to: "/progress", label: "Progress", icon: BarChart3 },
   { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
   { to: "/multiplayer", label: "Multiplayer", icon: Users },
