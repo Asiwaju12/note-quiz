@@ -264,7 +264,7 @@ function ExamTimetablePrompt() {
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text"><CalendarDays className="h-5 w-5"/></span>
           <div className="min-w-0">
             <p className="text-sm font-semibold">Got an exam coming up?</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted">Add your timetable and exam dates. Recall Quiz will help you plan what to study next.</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">Add your exam dates and venues. Recall will help you plan what to study next.</p>
           </div>
         </div>
         <ButtonLink to="/planner" variant="secondary" className="shrink-0">Add my timetable <ArrowRight className="h-4 w-4"/></ButtonLink>
@@ -309,13 +309,13 @@ function DashboardScheduleReminder() {
             <p className="text-xs font-semibold uppercase tracking-wide text-accent-text">Your timetable reminder</p>
             {upcoming ? <>
               <p className="mt-0.5 truncate font-semibold">{upcoming.event.subject} · {upcoming.event.title}</p>
-              <p className="mt-0.5 text-xs text-muted">{upcoming.event.kind === "study" ? "Study session" : "Class / lecture"} · {upcoming.date.toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}{upcoming.event.topic ? " · " + upcoming.event.topic : ""}</p>
+              <p className="mt-0.5 text-xs text-muted">{upcoming.event.kind === "study" ? "Study session" : upcoming.event.kind === "exam" ? "Exam" : "Class / lecture"} · {upcoming.date.toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}{upcoming.event.topic ? " · " + upcoming.event.topic : ""}{upcoming.event.kind === "exam" && upcoming.event.location ? " · Venue: " + upcoming.event.location : ""}</p>
               <p className="mt-1 text-sm text-text">Starts in <span className="font-semibold tabular-nums">{Math.floor(countdown / 86_400_000) ? Math.floor(countdown / 86_400_000) + "d " : ""}{String(h).padStart(2,"0")}:{String(m).padStart(2,"0")}:{String(secs).padStart(2,"0")}</span></p>
             </> : <p className="mt-0.5 text-sm text-muted">Your timetable is saved. Add an upcoming session to see your next reminder here.</p>}
           </div>
         </div>
         <ButtonLink to={upcoming?.event.kind === "study" ? "/ai?prompt=" + encodeURIComponent("Help me study " + upcoming.event.subject + (upcoming.event.topic ? ": " + upcoming.event.topic : "") + ". Explain it step by step, then test my understanding.") : "/planner"} variant="secondary" className="shrink-0">
-          {upcoming?.event.kind === "study" ? "Start studying" : "View timetable"} <ArrowRight className="h-4 w-4"/>
+          {upcoming?.event.kind === "study" ? "Start studying" : upcoming?.event.kind === "exam" ? "View exam details" : "View timetable"} <ArrowRight className="h-4 w-4"/>
         </ButtonLink>
       </Card>
     </motion.div>
