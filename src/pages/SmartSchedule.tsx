@@ -76,7 +76,7 @@ export default function SmartSchedule() {
     <PageHeader title="Smart timetable" description="Bring your lectures, exams and personal study sessions together." />
     {upcoming ? <Card className="overflow-hidden border-accent/30 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-xs font-semibold uppercase tracking-wide text-accent-text">Coming up next</p><h2 className="mt-1 text-xl font-semibold">{upcoming.event.subject}</h2><p className="mt-1 text-sm text-muted">{upcoming.event.title}{upcoming.event.topic ? " · " + upcoming.event.topic : ""}</p></div>
+        <div><p className="text-xs font-semibold uppercase tracking-wide text-accent-text">Coming up next</p><h2 className="mt-1 text-xl font-semibold">{upcoming.event.subject}</h2><p className="mt-1 text-sm text-muted">{upcoming.event.title}{upcoming.event.topic ? " · " + upcoming.event.topic : ""}{upcoming.event.kind === "exam" && upcoming.event.location ? " · Venue: " + upcoming.event.location : ""}</p></div>
         <div className="text-right"><p className="text-xs text-muted">Starts in</p><p className="font-mono text-2xl font-semibold tabular-nums">{countdown(upcoming.next!)}</p><p className="text-xs text-subtle">{upcoming.next!.toLocaleString([], { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" })}</p></div>
       </div>
       {upcoming.event.kind !== "class" && <Button className="mt-4" onClick={() => navigate("/ai?prompt=" + encodeURIComponent(`Help me study ${upcoming.event.subject}${upcoming.event.topic ? ": " + upcoming.event.topic : ""}. Explain it step by step, then test my understanding with practice questions.`))}><Sparkles className="mr-2 h-4 w-4" />Study with Recall AI</Button>}
