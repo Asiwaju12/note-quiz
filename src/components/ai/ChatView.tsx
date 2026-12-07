@@ -116,6 +116,7 @@ export function ChatView({
   onChatChange,
   onPage,
   currentPage,
+  initialPrompt,
   className,
 }: {
   docId?: string;
@@ -123,6 +124,7 @@ export function ChatView({
   onChatChange?: (id: string | null) => void;
   onPage?: (page: number) => void;
   currentPage?: number;
+  initialPrompt?: string;
   className?: string;
 }) {
   const ai = useAiStatus();
@@ -228,6 +230,13 @@ export function ChatView({
     },
     [chatId, docId, mode, runAssistant, scrollToBottom, setChatId, streamingId],
   );
+
+  const initialPromptSent = useRef(false);
+  useEffect(() => {
+    if (!initialPrompt || initialPromptSent.current || !ai?.configured) return;
+    initialPromptSent.current = true;
+    void send(initialPrompt);
+  }, [initialPrompt, ai?.configured, send]);
 
   // "Explain my mistakes" hand-off from a finished quiz.
   useEffect(() => {
