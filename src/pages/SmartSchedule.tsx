@@ -3,7 +3,7 @@ import { CalendarDays, Bell, BookOpen, GraduationCap, Plus, Sparkles, Trash2, Ch
 import { useNavigate } from "react-router-dom";
 import { dayKey, newId, nowIso, useCollection } from "@/data/db";
 import type { ScheduleEvent } from "@/data/models";
-import { db } from "@/data/db";
+import { collection } from "@/data/db";
 import { Button } from "@/components/ui/Button";
 import { Card, EmptyState, Field, Input, PageHeader, Select } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
@@ -59,7 +59,7 @@ export default function SmartSchedule() {
       startTime: time, durationMinutes: Number(duration), reminderMinutes: Number(reminder),
       enabled: true, completedDates: [], createdAt: nowIso(), updatedAt: nowIso(),
     };
-    db.scheduleEvents.put(event);
+    collection<ScheduleEvent>("scheduleEvents").put(event);
     setTitle(""); setTopic("");
     toast(kind === "study" ? "Study session added" : "Class added", { description: "Your timetable has been updated." });
   };
@@ -68,7 +68,7 @@ export default function SmartSchedule() {
     const occurrence = nextOccurrence(event);
     if (!occurrence) return;
     const key = dayKey(occurrence);
-    db.scheduleEvents.patch(event.id, { completedDates: [...new Set([...(event.completedDates ?? []), key])], updatedAt: nowIso() });
+    collection<ScheduleEvent>("scheduleEvents").patch(event.id, { completedDates: [...new Set([...(event.completedDates ?? []), key])], updatedAt: nowIso() });
     toast("Session completed", { description: `${event.subject} has been marked as complete.` });
   };
   return <div className="space-y-5">
@@ -104,7 +104,7 @@ export default function SmartSchedule() {
       <Card className="p-5">
         <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">Upcoming schedule</h2><Button size="sm" variant="secondary" onClick={async()=>{if (!("Notification" in window)) { toast("Notifications unavailable",{tone:"error"}); return; } const result=await Notification.requestPermission(); toast(result==="granted"?"Reminders enabled":"Notifications not enabled",{tone:result==="granted"?"success":"warning",description:result==="granted"?"Recall Quiz can show study reminders while the app is open.":"Allow notifications in your browser settings."});}}><Bell className="mr-1 h-4 w-4"/>Enable reminders</Button></div>
         {!ordered.length ? <EmptyState icon={<CalendarDays className="h-6 w-6"/>} title="Your timetable is empty" description="Add your weekly classes and personal study sessions here."/> : <ul className="space-y-2">{ordered.slice(0,12).map(({event,next})=><li key={event.id} className="rounded-xl border border-border p-3">
-          <div className="flex items-start gap-2"><span className="mt-0.5 text-accent-text">{event.kind==="study"?<BookOpen className="h-4 w-4"/>:<GraduationCap className="h-4 w-4"/>}</span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{event.subject} · {event.title}</p><p className="mt-0.5 text-xs text-muted">{event.kind==="study"?"Study session":"Class"} · {next!.toLocaleString([], {weekday:"short",month:"short",day:"numeric"})} at {event.startTime} · {event.durationMinutes} min</p>{event.topic&&<p className="mt-1 text-xs text-subtle">Topic: {event.topic}</p>}</div><button type="button" onClick={()=>db.scheduleEvents.remove(event.id)} aria-label="Delete timetable event" className="rounded-lg p-1.5 text-subtle hover:text-danger"><Trash2 className="h-4 w-4"/></button></div>
+          <div className="flex items-start gap-2"><span className="mt-0.5 text-accent-text">{event.kind==="study"?<BookOpen className="h-4 w-4"/>:<GraduationCap className="h-4 w-4"/>}</span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{event.subject} · {event.title}</p><p className="mt-0.5 text-xs text-muted">{event.kind==="study"?"Study session":"Class"} · {next!.toLocaleString([], {weekday:"short",month:"short",day:"numeric"})} at {event.startTime} · {event.durationMinutes} min</p>{event.topic&&<p className="mt-1 text-xs text-subtle">Topic: {event.topic}</p>}</div><button type="button" onClick={()=>collection<ScheduleEvent>("scheduleEvents").remove(event.id)} aria-label="Delete timetable event" className="rounded-lg p-1.5 text-subtle hover:text-danger"><Trash2 className="h-4 w-4"/></button></div>
           <div className="mt-3 flex flex-wrap gap-2">{event.kind==="study"&&<Button size="sm" onClick={()=>navigate("/ai?prompt="+encodeURIComponent(`Help me study ${event.subject}${event.topic?": "+event.topic:""}. Explain it clearly, then quiz me.`))}><Sparkles className="mr-1 h-3.5 w-3.5"/>Start with Recall AI</Button>}<Button size="sm" variant="secondary" onClick={()=>complete(event)}><CheckCircle2 className="mr-1 h-3.5 w-3.5"/>Mark done</Button></div>
         </li>)}</ul>}
       </Card>
