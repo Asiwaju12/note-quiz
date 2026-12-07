@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Bell, BookOpen, GraduationCap, Plus, Sparkles, Trash2, CheckCircle2, Clock3 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { dayKey, newId, nowIso, useCollection } from "@/data/db";
@@ -47,6 +47,7 @@ export default function SmartSchedule() {
   const [weekly, setWeekly] = useState(true);
   const [days, setDays] = useState<number[]>([1,2,3,4,5]);
   const [now, setNow] = useState(Date.now());
+  useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(timer); }, []);
   const ordered = useMemo(() => events.filter(e => e.enabled).map(e => ({ event: e, next: nextOccurrence(e) })).filter(x => x.next).sort((a,b) => a.next!.getTime()-b.next!.getTime()), [events, now]);
   const upcoming = ordered[0];
   const add = (e: React.FormEvent) => {
