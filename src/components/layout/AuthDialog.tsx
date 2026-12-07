@@ -161,6 +161,9 @@ export function AuthDialog() {
           </div>
         )}
         <Field label="Email">{(id) => <Input id={id} type="email" value={form.email} onChange={(e) => update("email", e.target.value)} onBlur={() => void checkExistingEmail()} autoComplete="email" required />}</Field>
+        {mode === "signup" && (
+          <p className="-mt-2 text-xs leading-relaxed text-muted">After creating your account, check your inbox for the confirmation email. If you can’t find it, check your Spam or Junk folder. You can also use “Resend verification email” below to request a new link.</p>
+        )}
         {mode !== "reset" && (
           <Field label="Password" hint={mode === "signup" ? "At least 8 characters." : undefined}>
             {(id) => (
@@ -188,6 +191,9 @@ export function AuthDialog() {
           </Button>
         )}
         {info && <p role="status" className="rounded-xl bg-success-soft px-3 py-2.5 text-sm text-success">{info}</p>}
+        {pendingVerification && (
+          <p className="text-xs leading-relaxed text-muted">Still no email? Check Spam or Junk, then select “Resend verification email” to send a fresh confirmation link.</p>
+        )}
         <Button type="submit" size="lg" loading={busy}>
           {mode === "signup" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}
         </Button>
