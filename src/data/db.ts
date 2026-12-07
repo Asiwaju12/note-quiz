@@ -34,6 +34,7 @@ export const COLLECTIONS = [
   "bookmarks",
   "docNotes",
   "challengeClaims",
+  "scheduleEvents",
 ] as const;
 
 export type CollectionName = (typeof COLLECTIONS)[number];
