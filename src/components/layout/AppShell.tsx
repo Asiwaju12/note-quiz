@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
-import { Bell, Flame, Grid2x2, MessageCircle, Moon, Sun, Users, X } from "lucide-react";
+import { Bell, Flame, Grid2x2, MessageCircle, Moon, PartyPopper, Snowflake, Sparkles, Sun, Users, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useAccount } from "@/app/account";
 import { useCollection } from "@/data/db";
@@ -325,6 +325,54 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
+function HolidayGreeting() {
+  const now = new Date();
+  const month = now.getMonth();
+  const day = now.getDate();
+  const christmasSeason = month === 11 && day >= 20 && day <= 26;
+  const newYearSeason = (month === 11 && day >= 27) || (month === 0 && day <= 2);
+  const season = christmasSeason ? "christmas" : newYearSeason ? "new-year" : "";
+  const [visible, setVisible] = useState(() => {
+    if (!season) return false;
+    try { return localStorage.getItem("recall-holiday-greeting-" + season) !== "dismissed"; }
+    catch { return true; }
+  });
+  if (!season || !visible) return null;
+  const isNewYear = season === "new-year";
+  const dismiss = () => {
+    setVisible(false);
+    try { localStorage.setItem("recall-holiday-greeting-" + season, "dismissed"); }
+    catch { /* Keep dismissal local to this view if storage is unavailable. */ }
+  };
+  return (
+    <section aria-label={isNewYear ? "New Year greeting" : "Christmas greeting"} className="relative mb-6 overflow-hidden rounded-3xl border border-amber-300/25 bg-gradient-to-r from-violet-950 via-indigo-950 to-emerald-950 px-5 py-5 text-white shadow-lg sm:px-7 sm:py-6">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full bg-amber-300/10 blur-2xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 right-1/3 h-36 w-36 rounded-full bg-emerald-300/10 blur-2xl" />
+      <button type="button" onClick={dismiss} aria-label="Dismiss holiday greeting" className="absolute right-3 top-3 rounded-lg p-2 text-white/65 transition hover:bg-white/10 hover:text-white">
+        <X className="h-4 w-4" />
+      </button>
+      <div className="relative flex items-start gap-4">
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/15 bg-white/10 text-amber-200">
+          {isNewYear ? <PartyPopper className="h-5 w-5" /> : <Snowflake className="h-5 w-5" />}
+        </div>
+        <div className="min-w-0 pr-6">
+          <p className="mb-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-200/90">
+            <Sparkles className="h-3.5 w-3.5" /> {isNewYear ? "A fresh chapter" : "Season's greetings"}
+          </p>
+          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+            {isNewYear ? "Happy New Year " + (month === 11 ? now.getFullYear() + 1 : now.getFullYear()) + "!" : "Merry Christmas!"}
+          </h2>
+          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-white/75">
+            {isNewYear
+              ? "New year, fresh goals, and new wins ahead. Keep showing up, keep learning, and make every study session count."
+              : "Wishing you a joyful Christmas filled with peace, warmth, and time to recharge. Enjoy the season!"}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const { account } = useAccount();
@@ -349,6 +397,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <LiveNotificationPopups />
       <div className="md:pl-[76px] lg:pl-[248px]">
         <main id="main" className="mx-auto w-full max-w-[1120px] px-4 pb-28 pt-5 sm:px-6 md:pb-16 md:pt-10 lg:px-10">
+          {pathname === "/" && <HolidayGreeting />}
           {messagingUpdate && account && pathname === "/" && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm" role="presentation"><motion.section role="dialog" aria-modal="true" aria-labelledby="messaging-launch-title" initial={{ opacity: 0, y: 18, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.25 }} className="relative w-full max-w-md overflow-hidden rounded-3xl border border-border bg-surface p-6 shadow-2xl sm:p-7"><button type="button" aria-label="Close announcement" className="absolute right-4 top-4 rounded-xl p-2 text-muted hover:bg-surface-3" onClick={dismissMessagingUpdate}><X className="h-4 w-4" /></button><div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-accent-soft text-accent-text"><MessageCircle className="h-7 w-7" /></div><p className="eyebrow mb-2 text-accent-text">A new way to study together</p><h2 id="messaging-launch-title" className="text-2xl font-bold tracking-tight text-text">Messages are now on Recall!</h2><p className="mt-3 text-sm leading-6 text-muted">You can now connect with other learners without leaving Recall. Find friends, send private messages, and invite people to study and compete together.</p><div className="my-5 space-y-3 rounded-2xl bg-surface-2 p-4"><div className="flex items-center gap-3 text-sm"><Users className="h-4 w-4 text-accent-text"/> Find and add friends</div><div className="flex items-center gap-3 text-sm"><MessageCircle className="h-4 w-4 text-accent-text"/> Chat and react to messages</div><div className="flex items-center gap-3 text-sm"><Flame className="h-4 w-4 text-accent-text"/> Study and compete together</div></div><Link to="/messages" onClick={dismissMessagingUpdate} className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90">Explore Messages <MessageCircle className="h-4 w-4"/></Link><button type="button" onClick={dismissMessagingUpdate} className="mt-3 w-full rounded-xl px-4 py-2 text-sm font-medium text-muted hover:bg-surface-3">Maybe later</button></motion.section></div>}
           <motion.div key={pathname.split("/").slice(0, 3).join("/")} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
             {children}
